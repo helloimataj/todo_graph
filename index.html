@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>todo-graph demo</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: Canvas;
+      color: CanvasText;
+    }
+    main { max-width: 640px; margin: 3rem auto; padding: 0 1rem; }
+    .tools { margin-top: 2rem; display: flex; gap: .5rem; flex-wrap: wrap; font-size: .9em; }
+  </style>
+  <script type="module" src="./src/todo-graph-element.js"></script>
+</head>
+<body>
+  <main>
+    <todo-graph id="todos" heading="What's next" storage-key="todo-graph-demo"></todo-graph>
+
+    <div class="tools">
+      <button id="export">Export JSON</button>
+      <button id="import">Import JSON</button>
+      <button id="reset">Reset to sample data</button>
+    </div>
+  </main>
+
+  <script type="module">
+    const el = document.getElementById('todos');
+
+    const sample = (g) => g.batch(() => {
+      g.load(null);
+      g.addProject('Personal website', { tasks: [
+        { text: 'Pick a static site generator', done: true },
+        'Design the home page',
+        'Write the About page',
+        'Deploy',
+      ]});
+      g.addProject('Kitchen shelves', { tasks: ['Measure the wall', 'Buy brackets and boards', 'Mount the shelves'] });
+      g.addProject('Learn Rust', { tasks: [
+        { text: 'Read chapters 1–4', done: true },
+        { text: 'Do the guessing-game exercise', done: true },
+        'Read chapters 5–8',
+        'Build a CLI tool',
+      ]});
+    });
+
+    await el.ready;
+    if (el.graph.getProjects().length === 0) sample(el.graph);
+
+    document.getElementById('reset').onclick = () => {
+      if (confirm('Replace everything with the sample data?')) sample(el.graph);
+    };
+    document.getElementById('export').onclick = () => {
+      const blob = new Blob([JSON.stringify(el.graph.toJSON(), null, 2)], { type: 'application/json' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'todo-graph.json' });
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    document.getElementById('import').onclick = () => {
+      const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'application/json' });
+      input.onchange = async () => {
+        try { el.graph.load(JSON.parse(await input.files[0].text())); }
+        catch (err) { alert('Could not import that file: ' + err.message); }
+      };
+      input.click();
+    };
+  </script>
+</body>
+</html>

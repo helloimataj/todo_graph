@@ -1,0 +1,16 @@
+{
+  "name": "todo-graph",
+  "version": "0.1.0",
+  "description": "A to-do list of projects where each project is a sequence of tasks and only the current step is shown.",
+  "type": "module",
+  "main": "src/todo-graph.js",
+  "exports": {
+    ".": "./src/todo-graph.js",
+    "./element": "./src/todo-graph-element.js"
+  },
+  "files": ["src"],
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test"
+  }
+}
